@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Find Your Balance — Mental Health Check-in</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,340..600;1,9..144,400..600&family=Sora:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #12152A;
+    --surface: #1B2040;
+    --surface-raised: #232A52;
+    --line: #313a6b;
+    --dawn: #F2A65A;
+    --dusk: #6C8EAD;
+    --violet: #9C8FC2;
+    --text: #EDEAE7;
+    --text-muted: #8D96BC;
+    --radius: 20px;
+  }
+  * , *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+  }
+  ::selection { background: var(--dawn); color: #12152A; }
+
+  .bg-glow {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background:
+      radial-gradient(600px 380px at 82% -6%, rgba(242,166,90,0.16), transparent 60%),
+      radial-gradient(700px 460px at 8% 8%, rgba(108,142,173,0.18), transparent 60%);
+  }
+
+  .shell { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; padding: 64px 24px 96px; }
+
+  .eyebrow {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--text-muted); display: flex; align-items: center; gap: 8px; margin-bottom: 22px;
+  }
+  .eyebrow::before { content: ""; width: 20px; height: 1px; background: var(--dawn); display: inline-block; }
+  .eyebrow.center { justify-content: center; }
+
+  /* ---- hero ---- */
+  .hero h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: clamp(40px, 7vw, 68px);
+    line-height: 1.02;
+    margin: 0 0 20px;
+    letter-spacing: -0.01em;
+  }
+  .hero h1 em { font-style: italic; font-weight: 500; color: var(--dawn); }
+  .hero p.lead {
+    font-size: 17px; line-height: 1.6; color: var(--text-muted);
+    max-width: 46ch; margin: 0 0 36px;
+  }
+  .hero-arc-wrap { display: flex; justify-content: center; margin: 8px 0 40px; opacity: 0.92; }
+  .hero-cta-wrap { text-align: center; }
+
+  /* ---- buttons ---- */
+  .cta {
+    font-family: 'Space Grotesk', sans-serif;
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--dawn); color: #201200;
+    border: none; padding: 15px 26px; border-radius: 999px;
+    font-size: 15px; font-weight: 600; cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    box-shadow: 0 8px 24px -8px rgba(242,166,90,0.55);
+  }
+  .cta:hover { transform: translateY(-2px); box-shadow: 0 12px 28px -8px rgba(242,166,90,0.65); }
+  .cta:active { transform: translateY(0); }
+  .cta.secondary {
+    background: transparent; color: var(--text); border: 1px solid var(--line); box-shadow: none;
+  }
+  .cta.secondary:hover { border-color: var(--dusk); }
+  .cta:disabled { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  .note { font-size: 12.5px; color: var(--text-muted); margin-top: 14px; line-height: 1.5; }
+
+  svg.icon { flex-shrink: 0; }
+
+  /* ---- progress ---- */
+  .progress { display: flex; gap: 6px; margin-bottom: 36px; }
+  .progress-seg { flex: 1; }
+  .progress-seg .bar { height: 3px; border-radius: 3px; background: var(--line); overflow: hidden; }
+  .progress-seg .bar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--dusk), var(--dawn)); width: 0%; transition: width 0.5s ease; }
+  .progress-seg.done .bar > i { width: 100%; }
+  .progress-seg.current .bar > i { width: 55%; }
+  .progress-seg span { display: block; margin-top: 8px; font-family: 'Space Grotesk', sans-serif; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+  .progress-seg.current span, .progress-seg.done span { color: var(--text); }
+
+  /* ---- card ---- */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 36px;
+  }
+  .card h2 { font-family: 'Fraunces', serif; font-weight: 500; font-size: 26px; margin: 0 0 6px; }
+  .card .sub { color: var(--text-muted); font-size: 14px; margin: 0 0 28px; }
+
+  .field { margin-bottom: 26px; }
+  .field label {
+    display: flex; align-items: center; gap: 8px;
+    font-family: 'Space Grotesk', sans-serif; font-size: 12.5px; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--text-muted); margin-bottom: 10px;
+  }
+  .input, .select {
+    width: 100%; background: var(--surface-raised); border: 1px solid var(--line); color: var(--text);
+    border-radius: 12px; padding: 13px 14px; font-size: 15px; font-family: 'Sora', sans-serif;
+    outline: none; transition: border-color 0.15s ease; appearance: none;
+  }
+  .input:focus, .select:focus { border-color: var(--dawn); }
+  .select {
+    background-image: linear-gradient(45deg, transparent 50%, var(--text-muted) 50%), linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
+    background-position: calc(100% - 20px) center, calc(100% - 15px) center;
+    background-size: 5px 5px, 5px 5px; background-repeat: no-repeat;
+  }
+
+  .seg-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .seg {
+    font-family: 'Sora', sans-serif; font-size: 13.5px;
+    background: var(--surface-raised); border: 1px solid var(--line); color: var(--text-muted);
+    padding: 10px 16px; border-radius: 999px; cursor: pointer; transition: all 0.15s ease;
+  }
+  .seg:hover { border-color: var(--dusk); color: var(--text); }
+  .seg.is-active { background: linear-gradient(90deg, var(--dusk), var(--violet)); border-color: transparent; color: #12152A; font-weight: 600; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 520px) { .two-col { grid-template-columns: 1fr; } }
+
+  .slider-field { margin-bottom: 24px; }
+  .slider-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+  .slider-label { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text); }
+  .slider-label svg { color: var(--dusk); }
+  .slider-value { font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 15px; color: var(--dawn); }
+  .slider-value small { color: var(--text-muted); font-weight: 400; font-size: 11px; margin-left: 2px; }
+
+  .range {
+    -webkit-appearance: none; appearance: none; width: 100%; height: 5px; border-radius: 3px; outline: none;
+    background: linear-gradient(90deg, var(--dawn) 0%, var(--dawn) var(--fill, 0%), var(--line) var(--fill, 0%), var(--line) 100%);
+  }
+  .range::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 18px; height: 18px; border-radius: 50%;
+    background: var(--text); border: 3px solid var(--dawn); cursor: pointer;
+  }
+  .range::-moz-range-thumb {
+    width: 18px; height: 18px; border-radius: 50%; background: var(--text); border: 3px solid var(--dawn); cursor: pointer;
+  }
+
+  .card-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+
+  .error-box {
+    background: rgba(224,110,90,0.12); border: 1px solid rgba(224,110,90,0.4); color: #F0A99A;
+    padding: 12px 16px; border-radius: 12px; font-size: 13.5px; margin-bottom: 20px; line-height: 1.5;
+  }
+
+  /* ---- result ---- */
+  .result { text-align: center; }
+  .result-score { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 56px; margin-top: -18px; line-height: 1; }
+  .result-score small { font-size: 18px; color: var(--text-muted); font-weight: 500; margin-left: 4px; }
+  .result-label { font-family: 'Fraunces', serif; font-style: italic; font-size: 24px; color: var(--dawn); margin: 10px 0 4px; }
+  .result-note { color: var(--text-muted); font-size: 15px; max-width: 44ch; margin: 0 auto 32px; line-height: 1.6; }
+
+  .summary {
+    text-align: left; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 24px;
+    background: var(--surface-raised); border: 1px solid var(--line); border-radius: 16px; padding: 22px 24px; margin-bottom: 28px;
+  }
+  .summary div { display: flex; justify-content: space-between; font-size: 13.5px; padding: 6px 0; border-bottom: 1px dashed var(--line); }
+  .summary div span:first-child { color: var(--text-muted); }
+  @media (max-width: 520px) { .summary { grid-template-columns: 1fr; } }
+
+  .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  /* ---- stage visibility ---- */
+  .stage { display: none; }
+  .stage.active { display: block; }
+
+  /* ---- top nav ---- */
+  .top-nav { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+  .link-btn {
+    font-family: 'Space Grotesk', sans-serif; font-size: 12.5px; letter-spacing: 0.04em;
+    background: none; border: none; color: var(--text-muted); cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 4px;
+  }
+  .link-btn:hover { color: var(--dawn); }
+
+  /* ---- recommendations ---- */
+  .recs { text-align: left; margin-bottom: 28px; }
+  .recs h3 {
+    font-family: 'Space Grotesk', sans-serif; font-size: 12.5px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--text-muted); margin: 0 0 14px;
+  }
+  .rec-item {
+    display: flex; gap: 12px; align-items: flex-start;
+    background: var(--surface-raised); border: 1px solid var(--line); border-radius: 14px;
+    padding: 14px 16px; margin-bottom: 10px; font-size: 14px; line-height: 1.5;
+  }
+  .rec-item svg { flex-shrink: 0; color: var(--dawn); margin-top: 2px; }
+  .rec-item b { color: var(--text); }
+
+  /* ---- history page ---- */
+  .history-chart-wrap {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 24px; margin-bottom: 24px; height: 220px;
+  }
+  .history-empty { color: var(--text-muted); font-size: 14.5px; text-align: center; padding: 40px 0; }
+  .history-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .history-table th, .history-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  .history-table th {
+    font-family: 'Space Grotesk', sans-serif; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--text-muted); font-weight: 500;
+  }
+  .history-table td { color: var(--text); }
+  .score-pill {
+    display: inline-block; padding: 3px 10px; border-radius: 999px; font-weight: 600; font-size: 12.5px;
+    background: rgba(242,166,90,0.15); color: var(--dawn);
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-glow"></div>
+
+<div class="shell">
+
+  <!-- ================= HERO ================= -->
+  <section id="stage-hero" class="stage active hero">
+    <div class="top-nav">
+      <button class="link-btn" id="btn-nav-history">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+        View past check-ins
+      </button>
+    </div>
+    <div class="eyebrow">Digital wellbeing check-in</div>
+    <h1>Find your<br /><em>balance</em>.</h1>
+    <p class="lead">
+      A quick, three-part check-in on your social media habits, study rhythm, and rest — scored by a
+      machine learning model trained on student wellbeing data.
+    </p>
+    <div class="hero-arc-wrap" id="hero-arc"></div>
+    <div class="hero-cta-wrap">
+      <button class="cta" id="btn-start">
+        Start check-in
+        <svg class="icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </button>
+      <p class="note">Takes about a minute · nothing is stored</p>
+    </div>
+  </section>
+
+  <!-- ================= FORM ================= -->
+  <section id="stage-form" class="stage">
+    <div class="progress" id="progress"></div>
+
+    <div class="card">
+      <div id="error-box"></div>
+
+      <!-- Step 0: You -->
+      <div class="step" data-step="0">
+        <h2>A little about you</h2>
+        <p class="sub">This helps the model account for age and academic stage.</p>
+
+        <div class="two-col">
+          <div class="field">
+            <label>Age</label>
+            <input type="number" min="10" max="100" class="input" id="f-age" />
+          </div>
+          <div class="field">
+            <label>Gender</label>
+            <div class="seg-row" id="f-gender"></div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="field">
+            <label>Country</label>
+            <select class="select" id="f-country"></select>
+          </div>
+          <div class="field" id="f-custom-country-wrap" style="display:none;">
+            <label>Which country?</label>
+            <input type="text" class="input" id="f-custom-country" placeholder="Type your country" />
+          </div>
+          <div class="field" id="f-academic-wrap-inline">
+            <label>Academic level</label>
+            <div class="seg-row" id="f-academic"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 1: Habits -->
+      <div class="step" data-step="1">
+        <h2>Your digital habits</h2>
+        <p class="sub">Where and why you spend time online.</p>
+
+        <div class="two-col">
+          <div class="field">
+            <label>Most-used platform</label>
+            <select class="select" id="f-platform"></select>
+          </div>
+          <div class="field">
+            <label>Main purpose</label>
+            <select class="select" id="f-purpose"></select>
+          </div>
+        </div>
+
+        <div class="slider-field">
+          <div class="slider-head">
+            <span class="slider-label">
+              <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+              Average daily usage
+            </span>
+            <span class="slider-value" id="f-usage-val">4<small> hrs</small></span>
+          </div>
+          <input type="range" min="0" max="24" step="0.5" class="range" id="f-usage" />
+        </div>
+
+        <div class="field">
+          <label>Daily phone unlocks</label>
+          <input type="number" min="0" class="input" id="f-unlocks" />
+        </div>
+      </div>
+
+      <!-- Step 2: Life -->
+      <div class="step" data-step="2">
+        <h2>Rest of your day</h2>
+        <p class="sub">Study, movement, sleep, and stress — the counterweights to screen time.</p>
+
+        <div class="slider-field">
+          <div class="slider-head">
+            <span class="slider-label">
+              <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              Study hours
+            </span>
+            <span class="slider-value" id="f-study-val">4<small> hrs</small></span>
+          </div>
+          <input type="range" min="0" max="24" step="0.5" class="range" id="f-study" />
+        </div>
+
+        <div class="slider-field">
+          <div class="slider-head">
+            <span class="slider-label">
+              <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5h11M6.5 17.5h11M4 10h2M18 10h2M4 14h2M18 14h2M6.5 6.5v11M17.5 6.5v11"/></svg>
+              Physical activity
+            </span>
+            <span class="slider-value" id="f-activity-val">1<small> hrs</small></span>
+          </div>
+          <input type="range" min="0" max="24" step="0.5" class="range" id="f-activity" />
+        </div>
+
+        <div class="slider-field">
+          <div class="slider-head">
+            <span class="slider-label">
+              <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+              Sleep per night
+            </span>
+            <span class="slider-value" id="f-sleep-val">7<small> hrs</small></span>
+          </div>
+          <input type="range" min="0" max="24" step="0.5" class="range" id="f-sleep" />
+        </div>
+
+        <div class="field">
+          <label>Current stress level</label>
+          <div class="seg-row" id="f-stress"></div>
+        </div>
+      </div>
+
+      <div class="card-nav">
+        <button class="cta secondary" id="btn-back">
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          Back
+        </button>
+        <button class="cta" id="btn-continue">
+          Continue
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+        <button class="cta" id="btn-submit" style="display:none;">
+          <span id="submit-label">See my score</span>
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RESULT ================= -->
+  <section id="stage-result" class="stage result">
+    <div class="eyebrow center">Your result</div>
+    <div id="result-arc"></div>
+    <div class="result-score" id="result-score">0<small>/ 10</small></div>
+    <div class="result-label" id="result-label"></div>
+    <p class="result-note" id="result-note"></p>
+
+    <div class="summary" id="result-summary"></div>
+
+    <div class="recs" id="result-recs">
+      <h3>Suggested next steps</h3>
+      <div id="result-recs-list"></div>
+    </div>
+
+    <div class="actions">
+      <button class="cta secondary" id="btn-retry">
+        <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+        Try different inputs
+      </button>
+      <button class="cta secondary" id="btn-download-pdf">
+        <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download PDF report
+      </button>
+      <button class="cta secondary" id="btn-view-history">View history</button>
+      <button class="cta" id="btn-done">Done</button>
+    </div>
+    <p class="note">Predicted score is a model estimate, not a clinical assessment.</p>
+  </section>
+
+  <!-- ================= HISTORY ================= -->
+  <section id="stage-history" class="stage">
+    <div class="eyebrow center">Your check-in history</div>
+    <div class="card">
+      <h2>Score over time</h2>
+      <p class="sub">Every check-in you've submitted this session, most recent first.</p>
+
+      <div class="history-chart-wrap">
+        <canvas id="history-chart"></canvas>
+      </div>
+
+      <div id="history-table-wrap"></div>
+
+      <div class="card-nav" style="margin-top:24px;">
+        <button class="cta secondary" id="btn-history-back">
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          Back
+        </button>
+        <button class="cta" id="btn-history-checkin">New check-in</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ===========================================================
+   DATA — mirrors the FastAPI Pydantic schema exactly
+=========================================================== */
+const GENDERS = ["Male", "Female", "Other"];
+const ACADEMIC_LEVELS = [
+  { value: "High School", label: "High School" },
+  { value: "Undergraduate", label: "Undergraduate" },
+  { value: "Graduate", label: "Graduate" },
+];
+const PLATFORMS = ["Facebook","Instagram","KakaoTalk","LINE","LinkedIn","Snapchat","TikTok","Twitter","VKontakte","WeChat","WhatsApp","YouTube"];
+const PURPOSES = ["Networking","Education","Entertainment","News"];
+const STRESS_LEVELS = ["Low","Medium","High","Very High"];
+const TOP_COUNTRIES = ["India","USA","Canada","Australia","UK","Germany","Mexico","Turkey","France"];
+const STEPS = ["You", "Habits", "Life"];
+const API_URL = "http://127.0.0.1:8000/predict";
+const HISTORY_URL = "http://127.0.0.1:8000/history";
+
+/* ===========================================================
+   State
+=========================================================== */
+let stage = "hero";  // hero | form | result
+let step = 0;
+let loading = false;
+
+const form = {
+  Age: 20,
+  Gender: "Female",
+  countryChoice: "India",
+  customCountry: "",
+  Academic_Level: "Undergraduate",
+  Most_Used_Platform: "Instagram",
+  Purpose_Of_Use: "Entertainment",
+  Avg_Daily_Usage_Hours: 4,
+  Daily_Unlocks: 40,
+  Study_Hours: 4,
+  Physical_Activity_Hours: 1,
+  Sleep_Hours_Per_Night: 7,
+  Stress_Level: "Medium",
+};
+
+let lastScore = null;
+let lastRecommendations = [];
+let lastLabel = "";
+let historyChart = null;
+
+/* ===========================================================
+   Balance Arc — signature element, built as raw SVG.
+   Returns an SVG string; call updateArc(el, percent) to animate.
+=========================================================== */
+function arcSVG(size, showNeedle) {
+  const h = Math.round(size * 0.65);
+  return `
+  <svg viewBox="0 0 200 130" width="${size}" height="${h}" class="arc-svg">
+    <defs>
+      <linearGradient id="arcTrack" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#2A3160" />
+        <stop offset="100%" stop-color="#2A3160" />
+      </linearGradient>
+      <linearGradient id="arcFill" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#6C8EAD" />
+        <stop offset="55%" stop-color="#9C8FC2" />
+        <stop offset="100%" stop-color="#F2A65A" />
+      </linearGradient>
+    </defs>
+    <path d="M 18 104 A 82 82 0 0 1 182 104" fill="none" stroke="url(#arcTrack)" stroke-width="14" stroke-linecap="round" pathLength="100" />
+    <path class="arc-fill-path" d="M 18 104 A 82 82 0 0 1 182 104" fill="none" stroke="url(#arcFill)" stroke-width="14" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" />
+    ${showNeedle ? `<line class="arc-needle" x1="100" y1="104" x2="18" y2="104" stroke="#EDEAE7" stroke-width="2" stroke-linecap="round" />
+    <circle cx="100" cy="104" r="4.5" fill="#EDEAE7" />` : ""}
+  </svg>`;
+}
+
+function setArcStatic(container, percent, size, showNeedle) {
+  container.innerHTML = arcSVG(size, showNeedle);
+  const fillPath = container.querySelector(".arc-fill-path");
+  fillPath.setAttribute("stroke-dasharray", `${percent} 100`);
+  if (showNeedle) {
+    const needle = container.querySelector(".arc-needle");
+    const angle = 180 - (percent / 100) * 180;
+    const rad = (angle * Math.PI) / 180;
+    const nx = 100 + 80 * Math.cos(rad);
+    const ny = 104 - 80 * Math.sin(rad);
+    needle.setAttribute("x2", nx);
+    needle.setAttribute("y2", ny);
+  }
+}
+
+function animateArc(container, targetPercent, size, showNeedle) {
+  container.innerHTML = arcSVG(size, showNeedle);
+  const fillPath = container.querySelector(".arc-fill-path");
+  const needle = container.querySelector(".arc-needle");
+  const dur = 1400;
+  const start = performance.now();
+
+  function tick(t) {
+    const p = Math.min(1, (t - start) / dur);
+    const eased = 1 - Math.pow(1 - p, 3);
+    const current = targetPercent * eased;
+    fillPath.setAttribute("stroke-dasharray", `${current} 100`);
+    if (showNeedle && needle) {
+      const angle = 180 - (current / 100) * 180;
+      const rad = (angle * Math.PI) / 180;
+      const nx = 100 + 80 * Math.cos(rad);
+      const ny = 104 - 80 * Math.sin(rad);
+      needle.setAttribute("x2", nx);
+      needle.setAttribute("y2", ny);
+    }
+    if (p < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+/* ===========================================================
+   Build static option lists (segmented buttons, selects)
+=========================================================== */
+function buildSegRow(container, options, getLabel, getValue, currentValue, onPick) {
+  container.innerHTML = "";
+  options.forEach((opt) => {
+    const val = getValue(opt);
+    const label = getLabel(opt);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "seg" + (val === currentValue ? " is-active" : "");
+    btn.textContent = label;
+    btn.addEventListener("click", () => onPick(val));
+    container.appendChild(btn);
+  });
+}
+
+function buildSelect(selectEl, options) {
+  selectEl.innerHTML = "";
+  options.forEach((opt) => {
+    const o = document.createElement("option");
+    o.value = opt;
+    o.textContent = opt;
+    selectEl.appendChild(o);
+  });
+}
+
+/* ===========================================================
+   Render functions
+=========================================================== */
+function renderGenderSeg() {
+  buildSegRow(document.getElementById("f-gender"), GENDERS, (g) => g, (g) => g, form.Gender, (val) => {
+    form.Gender = val;
+    renderGenderSeg();
+  });
+}
+
+function renderAcademicSeg() {
+  buildSegRow(document.getElementById("f-academic"), ACADEMIC_LEVELS, (a) => a.label, (a) => a.value, form.Academic_Level, (val) => {
+    form.Academic_Level = val;
+    renderAcademicSeg();
+  });
+}
+
+function renderStressSeg() {
+  buildSegRow(document.getElementById("f-stress"), STRESS_LEVELS, (s) => s, (s) => s, form.Stress_Level, (val) => {
+    form.Stress_Level = val;
+    renderStressSeg();
+  });
+}
+
+function renderCountrySelect() {
+  const sel = document.getElementById("f-country");
+  sel.innerHTML = "";
+  TOP_COUNTRIES.forEach((c) => {
+    const o = document.createElement("option");
+    o.value = c; o.textContent = c;
+    sel.appendChild(o);
+  });
+  const other = document.createElement("option");
+  other.value = "Other"; other.textContent = "Other…";
+  sel.appendChild(other);
+  sel.value = form.countryChoice;
+
+  const customWrap = document.getElementById("f-custom-country-wrap");
+  customWrap.style.display = form.countryChoice === "Other" ? "block" : "none";
+}
+
+function syncInputsFromState() {
+  document.getElementById("f-age").value = form.Age;
+  document.getElementById("f-custom-country").value = form.customCountry;
+  document.getElementById("f-platform").value = form.Most_Used_Platform;
+  document.getElementById("f-purpose").value = form.Purpose_Of_Use;
+  document.getElementById("f-unlocks").value = form.Daily_Unlocks;
+
+  setSlider("f-usage", "f-usage-val", form.Avg_Daily_Usage_Hours, 0, 24);
+  setSlider("f-study", "f-study-val", form.Study_Hours, 0, 24);
+  setSlider("f-activity", "f-activity-val", form.Physical_Activity_Hours, 0, 24);
+  setSlider("f-sleep", "f-sleep-val", form.Sleep_Hours_Per_Night, 0, 24);
+}
+
+function setSlider(inputId, valId, value, min, max) {
+  const input = document.getElementById(inputId);
+  input.value = value;
+  input.style.setProperty("--fill", `${((value - min) / (max - min)) * 100}%`);
+  document.getElementById(valId).innerHTML = `${value}<small> hrs</small>`;
+}
+
+function renderProgress() {
+  const wrap = document.getElementById("progress");
+  wrap.innerHTML = "";
+  STEPS.forEach((label, i) => {
+    const seg = document.createElement("div");
+    seg.className = "progress-seg" + (i < step ? " done" : i === step ? " current" : "");
+    seg.innerHTML = `<div class="bar"><i></i></div><span>${label}</span>`;
+    wrap.appendChild(seg);
+  });
+}
+
+function renderStepVisibility() {
+  document.querySelectorAll(".step").forEach((el) => {
+    el.style.display = Number(el.dataset.step) === step ? "block" : "none";
+  });
+  document.getElementById("btn-continue").style.display = step < STEPS.length - 1 ? "inline-flex" : "none";
+  document.getElementById("btn-submit").style.display = step === STEPS.length - 1 ? "inline-flex" : "none";
+}
+
+function canAdvance() {
+  if (step === 0) {
+    const ageOk = form.Age >= 10 && form.Age <= 100;
+    const countryOk = form.countryChoice !== "Other" || form.customCountry.trim().length > 0;
+    return ageOk && countryOk;
+  }
+  return true;
+}
+
+function updateContinueState() {
+  document.getElementById("btn-continue").disabled = !canAdvance();
+}
+
+function showError(msg) {
+  const box = document.getElementById("error-box");
+  box.innerHTML = msg ? `<div class="error-box">${msg}</div>` : "";
+}
+
+function setStage(next) {
+  stage = next;
+  document.querySelectorAll(".stage").forEach((el) => el.classList.remove("active"));
+  document.getElementById(`stage-${stage}`).classList.add("active");
+  if (stage === "form") {
+    renderProgress();
+    renderStepVisibility();
+    updateContinueState();
+  }
+  if (stage === "result") {
+    document.getElementById("stage-result").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  if (stage === "history") {
+    loadHistory();
+  }
+}
+
+/* ===========================================================
+   Score interpretation
+=========================================================== */
+function interpret(s) {
+  if (s >= 7.5) return { label: "Thriving", note: "Your inputs point to a strong, well-regulated balance between screen time and daily life." };
+  if (s >= 5) return { label: "Steady", note: "A workable balance overall — a few small adjustments could tip things further in your favor." };
+  if (s >= 3) return { label: "Under strain", note: "Your habits suggest some real pressure. Small changes to sleep, activity, or screen time may help." };
+  return { label: "Running low", note: "The model sees significant strain in this pattern. Consider talking to someone you trust or a counselor." };
+}
+
+/* ===========================================================
+   Personalized recommendations — built from the score band
+   plus whichever specific inputs look out of a healthy range.
+=========================================================== */
+function iconWrap(paths) {
+  return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
+}
+const REC_ICONS = {
+  sleep: iconWrap('<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'),
+  activity: iconWrap('<path d="M6.5 6.5h11M6.5 17.5h11M4 10h2M18 10h2M4 14h2M18 14h2M6.5 6.5v11M17.5 6.5v11"/>'),
+  usage: iconWrap('<rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>'),
+  stress: iconWrap('<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>'),
+  study: iconWrap('<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>'),
+  support: iconWrap('<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 1 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>'),
+  general: iconWrap('<circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 3"/>'),
+};
+
+function getRecommendations(f, score) {
+  const recs = [];
+
+  if (Number(f.Sleep_Hours_Per_Night) < 6.5) {
+    recs.push({ icon: "sleep", title: "Protect your sleep", text: `You reported ${f.Sleep_Hours_Per_Night} hrs/night. Aim for 7–9 hours — try a consistent wind-down time and keeping the phone out of reach at night.` });
+  }
+  if (Number(f.Avg_Daily_Usage_Hours) >= 6) {
+    recs.push({ icon: "usage", title: "Trim screen time gradually", text: `${f.Avg_Daily_Usage_Hours} hrs/day on ${f.Most_Used_Platform} is on the higher end. Try app timers or a no-phone first hour after waking.` });
+  }
+  if (Number(f.Daily_Unlocks) > 150) {
+    recs.push({ icon: "usage", title: "Cut down on unlocks", text: `${f.Daily_Unlocks} unlocks/day suggests frequent, reflexive checking. Turning off non-essential notifications usually helps the most.` });
+  }
+  if (Number(f.Physical_Activity_Hours) < 0.5) {
+    recs.push({ icon: "activity", title: "Add short bursts of movement", text: "Even 15–20 minutes of walking or light exercise a day is linked to steadier mood and better sleep." });
+  }
+  if (f.Stress_Level === "High" || f.Stress_Level === "Very High") {
+    recs.push({ icon: "stress", title: "Build in stress relief", text: "Your stress level is elevated. Short breathing breaks, journaling, or talking to someone you trust can help in the moment." });
+  }
+  if (Number(f.Study_Hours) > 8 && Number(f.Sleep_Hours_Per_Night) < 7) {
+    recs.push({ icon: "study", title: "Watch for burnout", text: "Heavy study hours combined with limited sleep is a common burnout pattern — short, scheduled breaks tend to help more than pushing through." });
+  }
+  if (score < 5) {
+    recs.push({ icon: "support", title: "Consider reaching out", text: "If things feel heavy day to day, a counselor, campus wellbeing service, or someone you trust can help you work through it — you don't have to carry it alone." });
+  }
+  if (recs.length === 0) {
+    recs.push({ icon: "general", title: "Keep it up", text: "Your current balance of screen time, sleep, activity, and stress looks healthy. Keep an eye on it as your schedule changes." });
+  }
+  return recs;
+}
+
+function renderRecommendations(f, score) {
+  const list = getRecommendations(f, score);
+  document.getElementById("result-recs-list").innerHTML = list.map((r) => `
+    <div class="rec-item">
+      ${REC_ICONS[r.icon] || REC_ICONS.general}
+      <div><b>${r.title}.</b> ${r.text}</div>
+    </div>
+  `).join("");
+  return list;
+}
+
+/* ===========================================================
+   Submit
+=========================================================== */
+async function handleSubmit() {
+  loading = true;
+  showError("");
+  const submitBtn = document.getElementById("btn-submit");
+  const submitLabel = document.getElementById("submit-label");
+  submitBtn.disabled = true;
+  submitLabel.textContent = "Scoring…";
+
+  const country = form.countryChoice === "Other" ? (form.customCountry || "Other") : form.countryChoice;
+
+  const payload = {
+    Age: Number(form.Age),
+    Gender: form.Gender,
+    Country: country,
+    Academic_Level: form.Academic_Level,
+    Most_Used_Platform: form.Most_Used_Platform,
+    Purpose_Of_Use: form.Purpose_Of_Use,
+    Avg_Daily_Usage_Hours: Number(form.Avg_Daily_Usage_Hours),
+    Daily_Unlocks: Number(form.Daily_Unlocks),
+    Study_Hours: Number(form.Study_Hours),
+    Physical_Activity_Hours: Number(form.Physical_Activity_Hours),
+    Sleep_Hours_Per_Night: Number(form.Sleep_Hours_Per_Night),
+    Stress_Level: form.Stress_Level,
+  };
+
+  try {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const text = await res.text();
+      throw new Error(`Server responded ${res.status}: ${text.slice(0, 200)}`);
+    }
+    const data = await res.json();
+    lastScore = data.predicted_mental_health_score;
+    renderResult();
+    setStage("result");
+  } catch (err) {
+    const msg = err.message.includes("Failed to fetch")
+      ? "Couldn't reach the prediction server. Make sure your FastAPI backend is running at 127.0.0.1:8000."
+      : err.message;
+    showError(msg);
+  } finally {
+    loading = false;
+    submitBtn.disabled = false;
+    submitLabel.textContent = "See my score";
+  }
+}
+
+function renderResult() {
+  const score = Number(lastScore);
+  const percent = Math.max(0, Math.min(100, (score / 10) * 100));
+  const v = interpret(score);
+
+  const arcContainer = document.getElementById("result-arc");
+  animateArc(arcContainer, percent, 280, true);
+
+  document.getElementById("result-score").innerHTML = `${score.toFixed(1)}<small>/ 10</small>`;
+  document.getElementById("result-label").textContent = v.label;
+  document.getElementById("result-note").textContent = v.note;
+
+  document.getElementById("result-summary").innerHTML = `
+    <div><span>Usage</span><span>${form.Avg_Daily_Usage_Hours} hrs/day</span></div>
+    <div><span>Sleep</span><span>${form.Sleep_Hours_Per_Night} hrs/night</span></div>
+    <div><span>Study</span><span>${form.Study_Hours} hrs/day</span></div>
+    <div><span>Activity</span><span>${form.Physical_Activity_Hours} hrs/day</span></div>
+    <div><span>Stress</span><span>${form.Stress_Level}</span></div>
+    <div><span>Platform</span><span>${form.Most_Used_Platform}</span></div>
+  `;
+
+  lastRecommendations = renderRecommendations(form, score);
+  lastLabel = v.label;
+}
+
+/* ===========================================================
+   History page — fetch past predictions, render chart + table
+=========================================================== */
+async function loadHistory() {
+  const wrap = document.getElementById("history-table-wrap");
+  wrap.innerHTML = `<p class="history-empty">Loading…</p>`;
+
+  let records = [];
+  try {
+    const res = await fetch(HISTORY_URL);
+    if (!res.ok) throw new Error(`Server responded ${res.status}`);
+    records = await res.json();
+  } catch (err) {
+    wrap.innerHTML = `<p class="history-empty">Couldn't reach the prediction server at 127.0.0.1:8000. Make sure the FastAPI backend is running.</p>`;
+    renderHistoryChart([]);
+    return;
+  }
+
+  if (!records.length) {
+    wrap.innerHTML = `<p class="history-empty">No check-ins yet — your submitted results will show up here.</p>`;
+    renderHistoryChart([]);
+    return;
+  }
+
+  renderHistoryChart(records);
+
+  const rows = records.map((r) => {
+    const date = new Date(r.created_at);
+    const when = date.toLocaleDateString(undefined, { month: "short", day: "numeric" }) + " · " +
+                 date.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+    return `
+      <tr>
+        <td>${when}</td>
+        <td><span class="score-pill">${Number(r.predicted_mental_health_score).toFixed(1)} / 10</span></td>
+        <td>${r.Stress_Level}</td>
+        <td>${r.Sleep_Hours_Per_Night} hrs</td>
+        <td>${r.Avg_Daily_Usage_Hours} hrs</td>
+      </tr>`;
+  }).join("");
+
+  wrap.innerHTML = `
+    <table class="history-table">
+      <thead><tr><th>When</th><th>Score</th><th>Stress</th><th>Sleep</th><th>Usage</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+function renderHistoryChart(records) {
+  const canvas = document.getElementById("history-chart");
+  if (historyChart) { historyChart.destroy(); historyChart = null; }
+  if (!records.length || typeof Chart === "undefined") return;
+
+  // Chronological order (oldest -> newest) for a left-to-right trend line.
+  const ordered = [...records].reverse();
+  const labels = ordered.map((r) => {
+    const d = new Date(r.created_at);
+    return d.toLocaleDateString(undefined, { month: "short", day: "numeric" }) + " " +
+           d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+  });
+  const scores = ordered.map((r) => Number(r.predicted_mental_health_score));
+
+  historyChart = new Chart(canvas.getContext("2d"), {
+    type: "line",
+    data: {
+      labels,
+      datasets: [{
+        label: "Mental health score",
+        data: scores,
+        borderColor: "#F2A65A",
+        backgroundColor: "rgba(242,166,90,0.15)",
+        tension: 0.35,
+        fill: true,
+        pointBackgroundColor: "#F2A65A",
+        pointRadius: 4,
+      }],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: { min: 0, max: 10, ticks: { color: "#8D96BC" }, grid: { color: "#313a6b" } },
+        x: { ticks: { color: "#8D96BC" }, grid: { display: false } },
+      },
+      plugins: { legend: { display: false } },
+    },
+  });
+}
+
+/* ===========================================================
+   PDF report export
+=========================================================== */
+function downloadPdfReport() {
+  if (lastScore === null || typeof window.jspdf === "undefined") return;
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: "pt", format: "a4" });
+  const marginX = 48;
+  let y = 56;
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(20);
+  doc.text("Mental Health Check-in Report", marginX, y);
+  y += 22;
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(10);
+  doc.setTextColor(110);
+  doc.text(new Date().toLocaleString(), marginX, y);
+  doc.setTextColor(0);
+  y += 30;
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(14);
+  doc.text(`Score: ${Number(lastScore).toFixed(1)} / 10  —  ${lastLabel}`, marginX, y);
+  y += 26;
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(12);
+  doc.text("Your inputs", marginX, y);
+  y += 18;
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(11);
+  const rows = [
+    ["Age", form.Age], ["Gender", form.Gender],
+    ["Academic level", form.Academic_Level],
+    ["Platform", form.Most_Used_Platform], ["Purpose", form.Purpose_Of_Use],
+    ["Daily usage", `${form.Avg_Daily_Usage_Hours} hrs`], ["Daily unlocks", form.Daily_Unlocks],
+    ["Study hours", `${form.Study_Hours} hrs`], ["Physical activity", `${form.Physical_Activity_Hours} hrs`],
+    ["Sleep", `${form.Sleep_Hours_Per_Night} hrs`], ["Stress level", form.Stress_Level],
+  ];
+  rows.forEach(([k, v]) => {
+    doc.text(`${k}:`, marginX, y);
+    doc.text(String(v), marginX + 140, y);
+    y += 16;
+  });
+
+  y += 12;
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(12);
+  doc.text("Suggested next steps", marginX, y);
+  y += 18;
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(10.5);
+  lastRecommendations.forEach((r) => {
+    const text = `• ${r.title}. ${r.text}`;
+    const lines = doc.splitTextToSize(text, 500);
+    if (y + lines.length * 13 > 780) { doc.addPage(); y = 56; }
+    doc.text(lines, marginX, y);
+    y += lines.length * 13 + 6;
+  });
+
+  y += 8;
+  doc.setFontSize(9);
+  doc.setTextColor(140);
+  doc.text("This is a model estimate, not a clinical assessment. If you're struggling, please talk to a", marginX, y);
+  y += 12;
+  doc.text("counselor, doctor, or someone you trust.", marginX, y);
+
+  doc.save("mental-health-checkin-report.pdf");
+}
+
+/* ===========================================================
+   Wire up events
+=========================================================== */
+document.addEventListener("DOMContentLoaded", () => {
+  // Hero arc (ambient, static)
+  setArcStatic(document.getElementById("hero-arc"), 58, 260, false);
+
+  // Populate selects / segmented controls
+  renderGenderSeg();
+  renderAcademicSeg();
+  renderStressSeg();
+  renderCountrySelect();
+  buildSelect(document.getElementById("f-platform"), PLATFORMS);
+  buildSelect(document.getElementById("f-purpose"), PURPOSES);
+  syncInputsFromState();
+
+  // Hero -> form
+  document.getElementById("btn-start").addEventListener("click", () => {
+    step = 0;
+    setStage("form");
+  });
+
+  // Field listeners
+  document.getElementById("f-age").addEventListener("input", (e) => {
+    form.Age = e.target.value;
+    updateContinueState();
+  });
+  document.getElementById("f-country").addEventListener("change", (e) => {
+    form.countryChoice = e.target.value;
+    renderCountrySelect();
+    updateContinueState();
+  });
+  document.getElementById("f-custom-country").addEventListener("input", (e) => {
+    form.customCountry = e.target.value;
+    updateContinueState();
+  });
+  document.getElementById("f-platform").addEventListener("change", (e) => { form.Most_Used_Platform = e.target.value; });
+  document.getElementById("f-purpose").addEventListener("change", (e) => { form.Purpose_Of_Use = e.target.value; });
+  document.getElementById("f-unlocks").addEventListener("input", (e) => { form.Daily_Unlocks = e.target.value; });
+
+  document.getElementById("f-usage").addEventListener("input", (e) => {
+    form.Avg_Daily_Usage_Hours = parseFloat(e.target.value);
+    setSlider("f-usage", "f-usage-val", form.Avg_Daily_Usage_Hours, 0, 24);
+  });
+  document.getElementById("f-study").addEventListener("input", (e) => {
+    form.Study_Hours = parseFloat(e.target.value);
+    setSlider("f-study", "f-study-val", form.Study_Hours, 0, 24);
+  });
+  document.getElementById("f-activity").addEventListener("input", (e) => {
+    form.Physical_Activity_Hours = parseFloat(e.target.value);
+    setSlider("f-activity", "f-activity-val", form.Physical_Activity_Hours, 0, 24);
+  });
+  document.getElementById("f-sleep").addEventListener("input", (e) => {
+    form.Sleep_Hours_Per_Night = parseFloat(e.target.value);
+    setSlider("f-sleep", "f-sleep-val", form.Sleep_Hours_Per_Night, 0, 24);
+  });
+
+  // Nav buttons
+  document.getElementById("btn-back").addEventListener("click", () => {
+    if (step === 0) { setStage("hero"); }
+    else { step -= 1; renderProgress(); renderStepVisibility(); updateContinueState(); }
+  });
+  document.getElementById("btn-continue").addEventListener("click", () => {
+    if (!canAdvance()) return;
+    step += 1;
+    renderProgress();
+    renderStepVisibility();
+    updateContinueState();
+  });
+  document.getElementById("btn-submit").addEventListener("click", handleSubmit);
+
+  document.getElementById("btn-retry").addEventListener("click", () => {
+    step = 0;
+    setStage("form");
+  });
+  document.getElementById("btn-done").addEventListener("click", () => {
+    setStage("hero");
+  });
+
+  // History + PDF report
+  document.getElementById("btn-nav-history").addEventListener("click", () => setStage("history"));
+  document.getElementById("btn-view-history").addEventListener("click", () => setStage("history"));
+  document.getElementById("btn-history-back").addEventListener("click", () => {
+    setStage(lastScore !== null ? "result" : "hero");
+  });
+  document.getElementById("btn-history-checkin").addEventListener("click", () => {
+    step = 0;
+    setStage("form");
+  });
+  document.getElementById("btn-download-pdf").addEventListener("click", downloadPdfReport);
+});
+</script>
+</body>
+</html>

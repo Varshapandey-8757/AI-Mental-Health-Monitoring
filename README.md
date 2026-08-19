@@ -1,80 +1,336 @@
-# AI-Mental-Health-Monitoring
+# 🧠 AI Mental Health Monitoring
 
-AI-based mental health monitoring and prediction system using Machine Learning and FastAPI.
+## 📌 Project Overview
 
-A student fills out a short check-in (screen time, sleep, study, stress, etc.) and a
-RandomForest model trained on the "Student Social Media And Mental Health Impact"
-dataset predicts a wellbeing score. Every submission is logged to a local SQLite database.
+AI Mental Health Monitoring is a Machine Learning project designed to analyze factors related to students' mental health and build a prediction system using Python and Machine Learning techniques.
 
-## Stack
-- **Backend:** FastAPI + SQLAlchemy + SQLite
-- **ML:** scikit-learn RandomForestRegressor (in `Mental_Health_Model.pkl`)
-- **Frontend:** Plain HTML/CSS/JS (`mental_health_predictor.html`)
+The project uses a student social media and mental health dataset to explore relationships between social media usage, lifestyle factors, and mental health indicators. A trained Machine Learning model is integrated with a simple prediction interface.
 
-## Setup
+> **Note:** This project is intended for educational and analytical purposes. It is not a medical diagnostic or treatment system.
+
+---
+
+## 🎯 Objectives
+
+- Analyze student social media and mental health data.
+- Perform data preprocessing and exploratory analysis.
+- Identify important factors associated with mental health outcomes.
+- Train and evaluate Machine Learning models.
+- Save the trained model for future predictions.
+- Build a simple prediction interface.
+- Demonstrate an end-to-end Machine Learning workflow.
+
+---
+
+## 🗂️ Dataset
+
+**Dataset:** `Student Social Media And Mental Health Impact.csv`
+
+The dataset contains information related to students, social media usage, lifestyle factors, and mental-health-related indicators.
+
+The dataset is used for:
+
+- Data exploration
+- Data preprocessing
+- Feature analysis
+- Machine Learning model development
+- Prediction
+
+---
+
+## 🛠️ Technologies Used
+
+### Programming Language
+
+- Python
+
+### Data Analysis
+
+- Pandas
+- NumPy
+
+### Data Visualization
+
+- Matplotlib
+- Seaborn
+
+### Machine Learning
+
+- Scikit-learn
+- Machine Learning classification techniques
+
+### Database
+
+- SQLite
+
+### Development Tools
+
+- Jupyter Notebook
+- HTML
+- Python
+
+---
+
+## 🔄 Project Workflow
+
+```text
+Dataset
+   ↓
+Data Collection
+   ↓
+Data Cleaning
+   ↓
+Exploratory Data Analysis
+   ↓
+Feature Preparation
+   ↓
+Train-Test Split
+   ↓
+Machine Learning Model
+   ↓
+Model Evaluation
+   ↓
+Model Saving
+   ↓
+Prediction Interface
+```
+
+---
+
+## 📊 Data Analysis
+
+The project explores the dataset to understand patterns and relationships between different student and social media factors.
+
+The analysis includes:
+
+- Missing-value analysis
+- Data cleaning
+- Descriptive statistics
+- Feature analysis
+- Distribution analysis
+- Relationship analysis
+- Visualization of important variables
+
+The complete analysis is available in:
+
+`ML_Project.ipynb`
+
+---
+
+## 🤖 Machine Learning
+
+The project includes a trained Machine Learning model that can be used to generate predictions based on the input features.
+
+The trained model is stored as:
+
+```text
+Mental_Health_Model.pkl
+```
+
+The model is loaded by the Python application to perform predictions.
+
+---
+
+## 🌐 Prediction Interface
+
+The project also includes a simple HTML-based prediction interface:
+
+```text
+mental_health_predictor.html
+```
+
+The interface provides a user-friendly way to enter relevant information and interact with the prediction system.
+
+---
+
+## 📁 Project Structure
+
+```text
+AI-Mental-Health-Monitoring/
+│
+├── ML_Project.ipynb
+│       └── Data analysis and Machine Learning workflow
+│
+├── main.py
+│       └── Main application
+│
+├── run_all.py
+│       └── Project execution script
+│
+├── models.py
+│       └── Machine Learning model-related functions
+│
+├── database.py
+│       └── Database operations
+│
+├── Mental_Health_Model.pkl
+│       └── Trained Machine Learning model
+│
+├── mental_health_predictor.html
+│       └── Prediction interface
+│
+├── Student Social Media And Mental Health Impact.csv
+│       └── Dataset
+│
+├── requirements.txt
+│       └── Required Python libraries
+│
+├── .gitignore
+│       └── Git ignored files
+│
+└── README.md
+        └── Project documentation
+```
+
+---
+
+## ⚙️ Installation
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Varshapandey-8757/AI-Mental-Health-Monitoring.git
+```
+
+### 2. Open the project folder
+
+```bash
+cd AI-Mental-Health-Monitoring
+```
+
+### 3. Create a virtual environment
 
 ```bash
 python -m venv venv
-source venv/bin/activate      # Windows: venv\Scripts\activate
+```
+
+### 4. Activate the virtual environment
+
+**Windows:**
+
+```bash
+venv\Scripts\activate
+```
+
+### 5. Install dependencies
+
+```bash
 pip install -r requirements.txt
 ```
 
-## Run
+---
 
-Option A — one command, both servers:
+## ▶️ How to Run
+
+### Run the Python application
+
+```bash
+python main.py
+```
+
+If the project uses the project runner:
+
 ```bash
 python run_all.py
 ```
 
-Option B — run them separately:
+### Run the Jupyter Notebook
+
+Start Jupyter Notebook:
+
 ```bash
-uvicorn main:app --reload --port 8000       # backend + API docs at /docs
-python -m http.server 8001                  # then open the frontend below
+jupyter notebook
 ```
 
-Then open **http://127.0.0.1:8001/mental_health_predictor.html** in your browser
-(the page talks to the API at `http://127.0.0.1:8000`).
+Then open:
 
-## Endpoints
-- `GET /` — health check
-- `POST /predict` — submit a check-in, get back `predicted_mental_health_score`
-- `GET /history` — all past predictions, most recent first
+```text
+ML_Project.ipynb
+```
 
-## Features
-- **Score prediction** — RandomForest model estimates a wellbeing score from your
-  digital habits, sleep, study, and stress inputs.
-- **Personalized recommendations** — after each check-in, the app looks at your
-  specific inputs (low sleep, high screen time, high unlocks, high stress,
-  low activity, burnout patterns) and shows targeted, actionable suggestions —
-  not just generic advice.
-- **History page** — "View past check-ins" (from the home screen or after a
-  result) shows every check-in from `/history` in a table, plus a line chart
-  of your score over time.
-- **PDF report** — "Download PDF report" on the result screen exports your
-  score, inputs, and recommendations as a PDF you can save or share.
+and run the notebook cells sequentially.
 
-## Bug fixes in this update
-- **Category values now match the trained model.** The API schema and frontend
-  previously used mis-cased/mis-spelled values (`"undergraduate"`, `"Linkedin"`,
-  `"TokTok"`, `"Line"`, `"KaKaoTalk"`) that don't match the categories the model's
-  encoder was actually trained on (`"Undergraduate"`, `"LinkedIn"`, `"TikTok"`,
-  `"LINE"`, `"KakaoTalk"`). Every request was silently degraded because the
-  encoder zeroed out unrecognized categories instead of erroring. Correct values
-  were previously *rejected* by validation entirely.
-- **`Avg_Daily_Usage_Hours` validation was wrong.** It required at least 6 hours/day,
-  rejecting the majority of realistic (and training-data) values. Now allows 0–24.
-- **Predicted score no longer rounds to a whole integer.** It now keeps one
-  decimal place, matching the model's continuous output and the frontend's
-  score-band thresholds (e.g. 7.5+).
-- **Country grouping is computed server-side only**, instead of trusting a
-  client-supplied `Grouped_country` field that could be spoofed or inconsistent.
-- **`requirements.txt` was empty** — added pinned dependencies so `pip install`
-  actually installs something.
-- Minor cleanups: modern SQLAlchemy import, `run_all.py` now uses the current
-  Python interpreter instead of assuming a global `uvicorn`/`python` on PATH.
+---
 
-## Known limitation
-The training data only contains `Gender` values `Male`/`Female`. The API still
-accepts `Other` for inclusivity, but the model has no signal for it (it's
-encoded as all-zero), so predictions for that value rely purely on the other
-inputs. Fixing this would require retraining on data that includes that category.
+## 📈 Model Development
+
+The Machine Learning workflow includes:
+
+1. Loading the dataset
+2. Understanding the dataset
+3. Handling missing values
+4. Preparing features
+5. Splitting data into training and testing sets
+6. Training the Machine Learning model
+7. Evaluating the model
+8. Saving the trained model
+9. Using the model for prediction
+
+---
+
+## 💡 Key Insights
+
+The project demonstrates how Machine Learning and Data Analytics can be used to identify patterns in student-related behavioral and social media data.
+
+Potential applications include:
+
+- Early identification of risk patterns
+- Understanding relationships between social media usage and well-being
+- Data-driven analysis of student behavior
+- Supporting research and educational analytics
+
+These insights should not be interpreted as medical conclusions.
+
+---
+
+## 🚀 Future Improvements
+
+Future versions of this project could include:
+
+- Improved model performance through hyperparameter tuning
+- Comparison of multiple Machine Learning algorithms
+- Additional evaluation metrics
+- Interactive Power BI dashboard
+- Improved web application interface
+- Cloud deployment
+- Real-time prediction API
+- Explainable AI techniques
+- Larger and more diverse datasets
+
+---
+
+## 📚 Skills Demonstrated
+
+This project demonstrates practical experience with:
+
+- Python
+- Pandas
+- NumPy
+- Data Cleaning
+- Exploratory Data Analysis
+- Data Visualization
+- Machine Learning
+- Model Evaluation
+- Model Deployment Concepts
+- SQLite
+- Jupyter Notebook
+- Git & GitHub
+
+---
+
+## ⚠️ Disclaimer
+
+This project is created for **educational and portfolio purposes only**.
+
+The predictions generated by this project should **not be considered medical advice, diagnosis, or treatment recommendations**. Mental health assessment should be performed by qualified healthcare professionals.
+
+---
+
+## 👩‍💻 Author
+
+**Varsha Pandey**
+
+Data Analytics & Machine Learning Enthusiast
+
+GitHub:
+https://github.com/Varshapandey-8757
